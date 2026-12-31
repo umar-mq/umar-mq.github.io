@@ -153,22 +153,29 @@ h1{font-size:clamp(2.5rem,5.1vw,4.65rem);font-weight:720;font-stretch:115%;line-
 .steps h3{font-size:1.45rem}
 .steps p{margin-top:.35rem;line-height:1.45}
 
-/* Certificates */
-.certs{padding-block:var(--gap)}
-.certs-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.25rem clamp(2rem,5vw,5rem);align-items:end}
-.cert-list{display:flex;justify-content:center;margin-top:clamp(3rem,7vw,6.5rem);padding-bottom:1rem}
-.cert-list li{flex:0 1 17.4%;margin-inline:-.25%;transform:rotate(var(--turn)) translateY(var(--drop));transform-origin:50% 120%;transition:transform .5s var(--ease)}
-.cert-list li:nth-child(1){--turn:-10deg;--drop:1.9rem}
-.cert-list li:nth-child(2){--turn:-6deg;--drop:.7rem}
-.cert-list li:nth-child(3){--turn:-2deg;--drop:0rem}
-.cert-list li:nth-child(4){--turn:2deg;--drop:0rem}
-.cert-list li:nth-child(5){--turn:6deg;--drop:.7rem}
-.cert-list li:nth-child(6){--turn:10deg;--drop:1.9rem}
-.cert-list li:hover,.cert-list li:focus-within{transform:translateY(1rem) scale(1.22);z-index:2}
-.cert-list a{display:block;background:#fff;padding:.6rem .6rem .7rem;border-radius:var(--r);box-shadow:0 18px 34px -12px rgb(12 21 70/.35);text-decoration:none;color:var(--deep);font-weight:600;font-size:1rem;line-height:1.25}
-.cert-list img{width:100%;border-radius:3px;margin-bottom:.7rem}
-.cert-list span{display:block;min-height:3.75em}
-.cert-list a:hover span{text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:.25em}
+/* Certificates: a plain grid that script.js turns into a 3D deck */
+.certs{--field:#C9E4DF;background:var(--field);padding-block:clamp(4rem,6vw,6rem);overflow:clip;transition:background-color .9s var(--ease)}
+.certs-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.25rem clamp(2rem,5vw,5rem);align-items:end;color:var(--deep)}
+.cert-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:clamp(2.5rem,5vw,4.5rem)}
+.cert-list a{display:block;position:relative;background:#fff;padding:.7rem;border-radius:10px;overflow:hidden;box-shadow:0 34px 50px -22px rgb(12 21 70/.5);color:var(--deep);font-weight:600;text-decoration:none}
+.cert-list img{width:100%;border-radius:4px}
+.cert-list span{display:block;padding:.7rem .2rem 0;line-height:1.25}
+.deck{--w:min(74vw,32rem);display:block;position:relative;height:calc(var(--w)*.76);perspective:1700px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.deck.dragging{cursor:grabbing}
+.deck li{position:absolute;top:0;left:50%;width:var(--w);margin-left:calc(var(--w)/-2);z-index:calc(10 - var(--a));transform-style:preserve-3d;transition:transform .85s var(--ease);
+  transform:translateX(calc(var(--w)*(var(--s)*.4 + var(--d)*.34))) translateZ(calc(var(--a)*-130px)) rotateY(calc(var(--s)*-46deg + var(--ry,0deg))) rotateX(var(--rx,0deg))}
+.deck.stacked li{transform:translateY(calc(var(--n)*-7px)) translateZ(calc(var(--n)*-30px)) rotate(calc((var(--n) - 2)*3deg))}
+.deck span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.deck a::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255/.75) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:130% 0}
+.deck .now a::after{background-position:-60% 0;transition:background-position 1.3s .25s var(--ease)}
+.cert-bar{display:grid;grid-template-columns:auto minmax(0,46rem) auto;justify-content:center;align-items:center;gap:1.5rem;margin-top:1.75rem;text-align:center;color:var(--deep)}
+.cert-bar[hidden]{display:none}
+.cert-now{min-height:7.5rem}
+.cert-now .textlink{color:var(--deep);text-decoration-color:currentColor}
+.cert-step{display:grid;place-items:center;width:3.5rem;height:3.5rem;border:0;border-radius:var(--r);background:var(--ink);color:#fff;transition:background-color .2s}
+.cert-step:hover{background:var(--deep)}
+.cert-step:disabled{background:none;color:var(--ink);opacity:.35;cursor:default}
+.cert-step svg{width:1.6rem;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 
 /* Contact */
 .contact{overflow:clip}
@@ -200,10 +207,9 @@ h1{font-size:clamp(2.5rem,5.1vw,4.65rem);font-weight:720;font-stretch:115%;line-
   .hero-head{padding-top:.5rem;min-height:0}
   .hero-text{width:auto}
   .hero .blocks{position:static;width:calc(100% + 2rem);height:clamp(19rem,58vw,30rem);margin:.5rem -1rem -1.5rem}
-  .cert-list{display:grid}
-  .cert-list li,.cert-list li:nth-child(n){transform:none;margin:0}
   .second .shot{order:-1}
   .cert-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .cert-bar{gap:.75rem}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2.5rem}
 
   .wires{display:none}
@@ -232,6 +238,9 @@ h1{font-size:clamp(2.5rem,5.1vw,4.65rem);font-weight:720;font-stretch:115%;line-
   .repo-art-chat img{width:34rem;max-width:none}
   .name{font-size:1.1rem}
   .switch{display:flex}
+  .deck{height:calc(var(--w)*.8)}
+  .cert-step{width:2.9rem;height:2.9rem}
+  .cert-now{min-height:13rem}
   .switch button{flex:1;padding-inline:.5rem}
 }
 /* Scroll-linked entrances, where the browser supports them. Content is visible without them. */

@@ -217,6 +217,89 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Certificates: a 3D deck. Click, drag, swipe, use the arrows or tab through it.
+const deck = $(".cert-list");
+const cards = $$("li", deck);
+const certNow = $(".cert-now");
+const steps = $$(".cert-step");
+let front = -1;
+let dragged = false;
+
+function bring(i) {
+  i = Math.max(0, Math.min(cards.length - 1, i));
+  if (i === front) return;
+  front = i;
+  cards.forEach((li, n) => {
+    const d = n - i;
+    li.classList.toggle("now", d === 0);
+    for (const [k, v] of Object.entries({ "--n": n, "--d": d, "--a": Math.abs(d), "--s": Math.sign(d), "--rx": "0deg", "--ry": "0deg" })) li.style.setProperty(k, v);
+  });
+  const { field, issuer, action } = cards[i].dataset;
+  $(".certs").style.setProperty("--field", field);
+  $("h3", certNow).textContent = $("span", cards[i]).textContent;
+  $("p", certNow).textContent = issuer;
+  Object.assign($("a", certNow), { href: $("a", cards[i]).href, textContent: action });
+  steps[0].disabled = i === 0;
+  steps[1].disabled = i === cards.length - 1;
+}
+
+deck.classList.add("deck");
+$(".cert-bar").hidden = false;
+bring(2);
+steps.forEach((b) => b.addEventListener("click", () => bring(front + Number(b.dataset.step))));
+cards.forEach((li, i) => {
+  const link = $("a", li);
+  link.addEventListener("click", (e) => {
+    if (dragged || i !== front) e.preventDefault();
+    if (!dragged) bring(i);
+  });
+  link.addEventListener("focus", () => link.matches(":focus-visible") && bring(i));
+  link.addEventListener("dragstart", (e) => e.preventDefault());
+  if (calm.matches) return;
+  li.addEventListener("pointermove", (e) => {
+    if (i !== front || e.pointerType !== "mouse") return;
+    const r = deck.getBoundingClientRect();
+    li.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 34}deg`);
+    li.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -14}deg`);
+  });
+  li.addEventListener("pointerleave", () => {
+    li.style.setProperty("--ry", "0deg");
+    li.style.setProperty("--rx", "0deg");
+  });
+});
+deck.addEventListener("pointerdown", (down) => {
+  if (down.button) return;
+  const from = front;
+  const stepWidth = cards[0].offsetWidth * 0.34;
+  dragged = false;
+  const move = (e) => {
+    const dx = e.clientX - down.clientX;
+    if (Math.abs(dx) > 8) {
+      dragged = true;
+      deck.classList.add("dragging");
+    }
+    if (dragged) bring(from - Math.round(dx / stepWidth));
+  };
+  const stop = () => {
+    removeEventListener("pointermove", move);
+    removeEventListener("pointerup", stop);
+    removeEventListener("pointercancel", stop);
+    deck.classList.remove("dragging");
+  };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", stop);
+  addEventListener("pointercancel", stop);
+});
+// Dealt out from a stack the first time it scrolls into view
+if (!calm.matches) {
+  deck.classList.add("stacked");
+  new IntersectionObserver((entries, self) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    self.disconnect();
+    deck.classList.remove("stacked");
+  }, { threshold: 0.45 }).observe(deck);
+}
+
 // The client screenshot leans towards the pointer
 const device = $(".device");
 if (!calm.matches && matchMedia("(hover: hover)").matches) {
