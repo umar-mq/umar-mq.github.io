@@ -1,0 +1,6 @@
+# Private notes and local tooling
+PRODUCT.md
+DESIGN.md
+.impeccable/
+.claude/
+node_modules/
